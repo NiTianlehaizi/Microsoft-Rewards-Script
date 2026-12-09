@@ -23,3 +23,11 @@ note
 /scripts/tests
 /docs
 /.workbuddy
+# local-progress 运行时快照、账本、日志与本机调度状态
+/local-progress/data/
+/local-progress/run-state/
+/local-progress/run-logs/
+/local-progress/*.lock
+/local-progress/scheduled-state.json
+/local-progress/scheduled-settings.json
+/local-progress/terminal-window-test-result.json

@@ -564,7 +564,7 @@ export class Login {
                 }
 
                 const passwordlessOptionOldFound = await this.checkSelector(page, this.selectors.passwordlessOptionOld)
-                if (authenticatorOption || passwordlessOptionOldFound) {
+                if ((authenticatorOption || passwordlessOptionOldFound) && !emailOption && !(await this.checkSelector(page, this.selectors.emailIconOld))) {
                     this.bot.logger.info(this.bot.isMobile, 'LOGIN', '选择Microsoft Authenticator登录')
                     this.passwordlessMethodSelected = true
 
@@ -771,10 +771,10 @@ export class Login {
             // Microsoft Authenticator approval/number challenge
             case 'LOGIN_PASSWORDLESS': {
                 this.bot.logger.info(this.bot.isMobile, 'LOGIN', '处理无密码认证')
-                await this.passwordlessLogin.handle(page)
+                const approved = await this.passwordlessLogin.handle(page)
                 this.passwordlessMethodSelected = false
                 await this.waitForIdle(page, 'after passwordless auth')
-                this.bot.logger.info(this.bot.isMobile, 'LOGIN', '无密码认证完成')
+                this.bot.logger.info(this.bot.isMobile, 'LOGIN', approved ? '无密码认证完成' : '验证页面已跳转，继续核对后续登录步骤')
                 return true
             }
 

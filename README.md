@@ -1,3 +1,14 @@
+> [!IMPORTANT]
+> **原项目声明与致谢**
+>
+> 本仓库 Fork 并基于原项目 **[chiihero/Microsoft-Rewards-Script](https://github.com/chiihero/Microsoft-Rewards-Script)**（`V4-china` 分支，其上游为 **[TheNetsky/Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script)**），遵循原项目 `GPL-3.0-or-later` 开源协议。
+>
+> 在原项目基础上，本分支新增了本地增强工具（`local-progress/`、`Rewards-*.bat`）与登录态修复，主要包括：
+> - **Windows Rewards 官方应用任务自动化**（`local-progress/windows-rewards/`）：读取应用内完整卡片目录（每周专属任务、月度/活动卡），支持跨日任务识别、状态复核与一键跳转入口（`ms-rewards://` + 官方直达链接）；
+> - **本地进度摘要与只读进度页**（`Rewards-Progress.bat`、`local-progress/open-page.bat`）：多来源快照归并、终端彩色汇总与 `http://127.0.0.1:3218` 本机只读页面；
+> - **精准定向重跑与账本隔离**（`Rewards-All.bat`、`local-progress/run-complete.cjs`、`retry-work.cjs`）：按通道与具体任务 ID 筛选重跑，不重复执行已完成项；支持阅读快照缺失自动只读补采、建连前 `ConnectError` 重试及手动重试跳过当日已完成通道；
+> - **登录批准误判与双向会话恢复**（`src/browser/auth/Login.ts`、`PasswordlessLogin.ts`、`local-progress/session-recovery.cjs`）：修复空白过渡页/回退登录页误报批准的问题，支持同账户桌面/移动会话互相恢复。
+
 <div align="center">
 
 # 微软奖励脚本（V4-china）

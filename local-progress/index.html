@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Rewards · 当日进度</title>
+        <link rel="stylesheet" href="/style.css" />
+        <script src="/app.js" defer></script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div>
+                    <p class="eyebrow">MICROSOFT REWARDS · 本地进度</p>
+                    <h1>今天，完成了多少？</h1>
+                    <p class="muted">官方快照与日志补充，每一项都有来源。</p>
+                </div>
+                <span class="pill">本机专用</span>
+            </header>
+            <nav>
+                <label>查看日期 <input id="date" type="date" /></label
+                ><label
+                    >账户
+                    <select id="account" aria-label="账户"></select></label
+                ><button id="load">刷新本地记录</button><button id="refresh" class="primary">查询微软最新进度</button>
+            </nav>
+            <p id="message" role="status" aria-live="polite">正在读取…</p>
+            <section id="content"></section>
+            <footer>
+                页面每 30 秒读取本地记录。点击“查询微软最新进度”才会查询账户；只读接口不执行任务。<br />网页版和 App
+                的统计范围可能不同，不跨渠道相加；未知不会计为零。查询失败会保留旧快照并显示时间。
+            </footer>
+        </main>
+    </body>
+</html>

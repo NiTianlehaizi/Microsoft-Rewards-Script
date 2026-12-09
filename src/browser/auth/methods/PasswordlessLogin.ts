@@ -1,7 +1,7 @@
 import type { Page } from 'patchright'
 import type { MicrosoftRewardsBot } from '../../../index'
 
-type ApprovalState = 'APPROVED' | 'RETRY_AVAILABLE' | 'PENDING'
+type ApprovalState = 'APPROVED' | 'RETRY_AVAILABLE' | 'RETURNED_TO_LOGIN' | 'HANDOFF' | 'PENDING'
 
 export class PasswordlessLogin {
     private readonly approvalTimeoutSeconds = 60
@@ -16,6 +16,7 @@ export class PasswordlessLogin {
     private async isAttached(page: Page, selector: string): Promise<boolean> {
         return page
             .locator(selector)
+            .and(page.locator(':visible'))
             .count()
             .then(count => count > 0)
             .catch(() => false)
@@ -33,7 +34,17 @@ export class PasswordlessLogin {
         ])
 
         if (hasRngcMarker && hasPrimaryButton && !hasNumber && !hasShield) return 'RETRY_AVAILABLE'
-        if (!hasRngcMarker && !hasNumber && !hasShield) return 'APPROVED'
+        if (!hasRngcMarker && !hasNumber && !hasShield) {
+            const url = new URL(page.url())
+            const official = url.protocol === 'https:' && ['bing.com','www.bing.com','rewards.bing.com','rewards.microsoft.com'].includes(url.hostname)
+            const signedIn = official && await page.locator('button[aria-label*="查看个人资料"],button[aria-label*="View profile"],#id_n').evaluateAll(elements => elements.some(el => {
+                const rect=el.getBoundingClientRect(),text=(el.getAttribute('aria-label')||el.textContent||'').trim()
+                return rect.width>0 && rect.height>0 && !!text && !/sign\s*in|登录/i.test(text)
+            }))
+            if (signedIn) return 'APPROVED'
+            if (await this.isAttached(page,'[data-testid="kmsiVideo"]')) return 'HANDOFF'
+            if (await page.locator('[data-testid="tile"]:visible,[data-testid="signInTile"]:visible,[data-testid="passwordEntry"]:visible,input#usernameEntry:visible,[data-testid="viewFooter"] [role="button"]:visible,[data-testid="footerAction"]:visible').count()) return 'RETURNED_TO_LOGIN'
+        }
         return 'PENDING'
     }
 
@@ -78,6 +89,7 @@ export class PasswordlessLogin {
                 return state
             }
             if (state === 'RETRY_AVAILABLE') return state
+            if (state === 'RETURNED_TO_LOGIN' || state === 'HANDOFF') return state
 
             if (elapsed % 5 === 0) {
                 this.bot.logger.debug(
@@ -137,7 +149,7 @@ export class PasswordlessLogin {
         )
     }
 
-    async handle(page: Page): Promise<void> {
+    async handle(page: Page): Promise<boolean> {
         try {
             this.bot.logger.info(this.bot.isMobile, 'LOGIN-PASSWORDLESS', '请求无密码身份验证')
 
@@ -148,8 +160,10 @@ export class PasswordlessLogin {
                 if (state === 'APPROVED') {
                     this.bot.logger.info(this.bot.isMobile, 'LOGIN-PASSWORDLESS', '登录批准成功')
                     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
-                    return
+                    return true
                 }
+                if (state === 'HANDOFF') return false
+                if (state === 'RETURNED_TO_LOGIN') throw new Error('AUTHENTICATION_UNVERIFIED_RETURNED_TO_LOGIN')
 
                 if (state === 'RETRY_AVAILABLE' && retry < this.maxRequestRetries) {
                     this.bot.logger.warn(
@@ -163,6 +177,7 @@ export class PasswordlessLogin {
 
                 throw new Error('Passwordless authentication timeout')
             }
+            return false
         } catch (error) {
             this.bot.logger.error(
                 this.bot.isMobile,
